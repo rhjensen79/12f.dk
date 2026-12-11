@@ -84,6 +84,7 @@ apps:
     category: "Productivity"
     appStoreId: "6747742961"
     appStoreUrl: "https://apps.apple.com/app/id6747742961"
+    landing: "https://wrnty.12f.dk"
     privacy: "/wrnty/privacy-policy/"
 
   - slug: wodsnap

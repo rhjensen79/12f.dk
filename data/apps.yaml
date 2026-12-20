@@ -138,3 +138,10 @@ apps:
     appStoreUrl: "https://apps.apple.com/app/id6815212070"
     landing: "https://after-stories.com"
     privacy: "https://after-stories.com/privacy/"
+
+  - slug: mcpui
+    name: "MCPUI"
+    tagline: "A macOS menu-bar switch that lets Claude Code use your screen, mouse and keyboard — off until you press Run. Open source."
+    category: "Developer Tools"
+    os: "macOS"
+    github: "https://github.com/12fdk/mcpui"

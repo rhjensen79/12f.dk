@@ -385,7 +385,7 @@
       {{ range $apps }}{{ if .appStoreUrl }}{{ $live = add $live 1 }}{{ end }}{{ end }}
       <a class="proof reveal d5" href="/apps/" aria-label="See all {{ len $apps }} apps by 12F ApS">
         <span class="proof-icons" aria-hidden="true">
-          {{ range $apps }}
+          {{ range where $apps "appStoreUrl" "!=" nil }}
           <img src="/images/apps/{{ .slug }}.png" alt="" width="36" height="36" loading="lazy" decoding="async">
           {{ end }}
         </span>

@@ -18,8 +18,11 @@
           "name": {{ $a.name }},
           "description": {{ $a.tagline }},
           "applicationCategory": {{ $a.category }},
-          "operatingSystem": {{ $a.os | default "iOS" }},
+          "operatingSystem": {{ $a.platform | default "iOS" }},
           "url": {{ $a.appStoreUrl | default $a.landing | default $a.github }},
+          {{- with $a.download }}
+          "downloadUrl": {{ . }},
+          {{- end }}
           "image": {{ printf "images/apps/%s.png" $a.slug | absURL }},
           "author": { "@type": "Organization", "name": "12F ApS" }
         }
@@ -96,8 +99,9 @@
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
       gap: 1px;
       margin: clamp(2.5rem, 6vh, 4rem) 0 0;
-      background: var(--line);
-      border: 1px solid var(--line);
+      /* Hairlines come from each card's outline (neighbours share the 1px gap),
+         not a grid background, so a short last row leaves no grey filler. */
+      padding: 1px;
     }
 
     .card {
@@ -105,6 +109,7 @@
       display: flex; flex-direction: column; gap: 1rem;
       padding: 1.7rem 1.6rem 1.5rem;
       background: var(--ink);
+      outline: 1px solid var(--line);
       transition: background-color .45s cubic-bezier(.2,.8,.2,1);
     }
     .card::before {
@@ -128,7 +133,21 @@
     }
     .card:hover .icon { transform: scale(1.05) rotate(-2deg); }
 
-    .card h2 {
+    /* ---- groups: App Store first, then software shipped elsewhere ---- */
+    .group { margin-top: clamp(2.5rem, 6vh, 4rem); }
+    .group-title {
+      font-family: var(--serif); font-weight: 420;
+      font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.15; letter-spacing: -.01em;
+      margin: 0; color: var(--paper);
+    }
+    .group-title .dot { color: var(--amber); }
+    .group-note {
+      margin: .6rem 0 0; max-width: 60ch;
+      font-family: var(--mono); font-size: .78rem; line-height: 1.7; color: var(--muted);
+    }
+    .group .grid { margin-top: 1.4rem; }
+
+    .card h3 {
       font-family: var(--serif); font-weight: 440;
       font-size: 1.28rem; line-height: 1.15; letter-spacing: -.01em;
       margin: 0 0 .35rem; color: var(--paper);
@@ -207,32 +226,50 @@
 
 {{ define "main" }}
     {{ $apps := .Site.Data.apps.apps }}
+    {{ $store := slice }}
+    {{ $other := slice }}
     {{ $cats := slice }}
+    {{ $platforms := slice }}
     {{ $live := 0 }}
-    {{ range $apps }}{{ $cats = $cats | append .category }}{{ if .appStoreUrl }}{{ $live = add $live 1 }}{{ end }}{{ end }}
-    {{ $soon := where $apps "comingSoon" true }}
-    {{ $oss := where $apps "github" "!=" nil }}
+    {{ range $apps }}
+      {{ $cats = $cats | append .category }}
+      {{ $platforms = $platforms | append (.platform | default "iOS") }}
+      {{ if .appStoreUrl }}{{ $live = add $live 1 }}{{ end }}
+      {{ if or .appStoreUrl .comingSoon }}{{ $store = $store | append . }}{{ else }}{{ $other = $other | append . }}{{ end }}
+    {{ end }}
 
     <header class="apps-head">
-      <p class="eyebrow reveal d2">12F ApS — Apps on the App Store</p>
+      <p class="eyebrow reveal d2">12F ApS — Apps &amp; software</p>
       <h1 class="apps-title reveal d3">Everything we've <em>shipped</em><span class="dot">.</span></h1>
-      <p class="apps-lede reveal d4">Small, focused iOS apps — built to do one thing properly and keep your data on your device. Every app below is live on the App&nbsp;Store{{ with $soon }}, or coming soon{{ end }}{{ with $oss }}, or open source on GitHub{{ end }}.</p>
+      <p class="apps-lede reveal d4">Small, focused apps — built to do one thing properly and keep your data on your device. iOS apps live on the App&nbsp;Store{{ if lt $live (len $store) }}, or coming soon{{ end }}{{ with $other }}, plus software you download directly{{ end }}.</p>
 
       <div class="tally reveal d4">
-        <div><b>{{ $live }}</b><span>Apps live</span></div>
+        <div><b>{{ $live }}</b><span>On the App Store</span></div>
+        {{ with $other }}<div><b>{{ len . }}</b><span>More software</span></div>{{ end }}
         <div><b>{{ len (uniq $cats) }}</b><span>Categories</span></div>
-        <div><b>iOS</b><span>iPhone &amp; iPad</span></div>
+        <div><b>{{ delimit (uniq $platforms) " · " }}</b><span>Platforms</span></div>
       </div>
     </header>
 
-    <section class="grid reveal d4" aria-label="Apps by 12F ApS">
-      {{ range $apps }}
+    {{/* Apps with appStoreUrl or comingSoon go in the first group; everything
+         else (download, github) in the second. Empty groups render nothing. */}}
+    {{ $groups := slice
+      (dict "id" "app-store" "title" "On the App Store" "note" "" "items" $store)
+      (dict "id" "more-software" "title" "More software" "note" "Not on the App Store: download it directly, and read the source code on GitHub." "items" $other) }}
+    {{ range $groups }}
+    {{ if .items }}
+    <section class="group reveal d4" aria-labelledby="{{ .id }}">
+      <h2 class="group-title" id="{{ .id }}">{{ .title }}<span class="dot">.</span></h2>
+      {{ with .note }}<p class="group-note">{{ . }}</p>{{ end }}
+
+      <div class="grid">
+      {{ range .items }}
       <article class="card">
         <div class="card-top">
           <img class="icon" src="/images/apps/{{ .slug }}.png" alt="{{ .name }} app icon" width="60" height="60" loading="lazy" decoding="async">
           <div>
-            <h2>{{ .name }}</h2>
-            <span class="cat">{{ .category }}</span>
+            <h3>{{ .name }}</h3>
+            <span class="cat">{{ .category }}{{ with .platform }} · {{ . }}{{ end }}</span>
           </div>
         </div>
 
@@ -246,8 +283,10 @@
           </a>
           {{ else if .comingSoon }}
           <span class="store soon">Coming soon</span>
+          {{ else if .download }}
+          <a class="store" href="{{ .download }}" target="_blank" rel="noopener">Download{{ with .platform }} for {{ . }}{{ end }}</a>
           {{ end }}
-          {{ with .github }}<a class="store" href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
+          {{ with .github }}<a class="sub tool" href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
           {{ with .landing }}<a class="sub" href="{{ . }}" target="_blank" rel="noopener">Website</a>{{ end }}
           {{ if .tool }}<a class="sub tool" href="{{ .tool }}" target="_blank" rel="noopener">{{ .toolLabel | default "Free tool" }}</a>{{ end }}
           {{ with .privacy }}<a class="sub" href="{{ . }}">Privacy</a>{{ end }}
@@ -255,7 +294,10 @@
         </div>
       </article>
       {{ end }}
+      </div>
     </section>
+    {{ end }}
+    {{ end }}
 
     {{ with .Params.faq }}
     <section class="faq reveal d4" aria-label="Frequently asked questions">

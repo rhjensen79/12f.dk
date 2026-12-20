@@ -1,6 +1,13 @@
 # App showcase data — drives /apps/
 # appStoreId values verified against the iTunes lookup API (artistId 1786807724).
 # icon files live in static/images/apps/<slug>.png (256px, self-hosted).
+#
+# /apps/ shows two groups. Entries with appStoreUrl or comingSoon go under
+# "On the App Store"; all others go under "More software". For one of those set
+#   platform: "macOS"            (badge, JSON-LD operatingSystem; default iOS)
+#   download: "<url>"            (primary "Download for <platform>" button)
+#   github:   "<repo url>"       (secondary GitHub link)
+# Only App Store apps appear in the home page icon row.
 
 apps:
   - slug: home-stories
@@ -143,5 +150,6 @@ apps:
     name: "MCPUI"
     tagline: "A macOS menu-bar switch that lets Claude Code use your screen, mouse and keyboard — off until you press Run. Open source."
     category: "Developer Tools"
-    os: "macOS"
+    platform: "macOS"
+    download: "https://github.com/12fdk/mcpui/releases/latest"
     github: "https://github.com/12fdk/mcpui"

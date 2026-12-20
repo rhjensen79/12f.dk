@@ -18,8 +18,8 @@
           "name": {{ $a.name }},
           "description": {{ $a.tagline }},
           "applicationCategory": {{ $a.category }},
-          "operatingSystem": "iOS",
-          "url": {{ $a.appStoreUrl | default $a.landing }},
+          "operatingSystem": {{ $a.os | default "iOS" }},
+          "url": {{ $a.appStoreUrl | default $a.landing | default $a.github }},
           "image": {{ printf "images/apps/%s.png" $a.slug | absURL }},
           "author": { "@type": "Organization", "name": "12F ApS" }
         }
@@ -210,11 +210,13 @@
     {{ $cats := slice }}
     {{ $live := 0 }}
     {{ range $apps }}{{ $cats = $cats | append .category }}{{ if .appStoreUrl }}{{ $live = add $live 1 }}{{ end }}{{ end }}
+    {{ $soon := where $apps "comingSoon" true }}
+    {{ $oss := where $apps "github" "!=" nil }}
 
     <header class="apps-head">
       <p class="eyebrow reveal d2">12F ApS — Apps on the App Store</p>
       <h1 class="apps-title reveal d3">Everything we've <em>shipped</em><span class="dot">.</span></h1>
-      <p class="apps-lede reveal d4">Small, focused iOS apps — built to do one thing properly and keep your data on your device. Every app below is live on the App&nbsp;Store{{ if lt $live (len $apps) }}, or coming soon{{ end }}.</p>
+      <p class="apps-lede reveal d4">Small, focused iOS apps — built to do one thing properly and keep your data on your device. Every app below is live on the App&nbsp;Store{{ with $soon }}, or coming soon{{ end }}{{ with $oss }}, or open source on GitHub{{ end }}.</p>
 
       <div class="tally reveal d4">
         <div><b>{{ $live }}</b><span>Apps live</span></div>
@@ -245,6 +247,7 @@
           {{ else if .comingSoon }}
           <span class="store soon">Coming soon</span>
           {{ end }}
+          {{ with .github }}<a class="store" href="{{ . }}" target="_blank" rel="noopener">GitHub</a>{{ end }}
           {{ with .landing }}<a class="sub" href="{{ . }}" target="_blank" rel="noopener">Website</a>{{ end }}
           {{ if .tool }}<a class="sub tool" href="{{ .tool }}" target="_blank" rel="noopener">{{ .toolLabel | default "Free tool" }}</a>{{ end }}
           {{ with .privacy }}<a class="sub" href="{{ . }}">Privacy</a>{{ end }}

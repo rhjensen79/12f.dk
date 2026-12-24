@@ -117,6 +117,7 @@ apps:
     category: "Education"
     appStoreId: "6739737364"
     appStoreUrl: "https://apps.apple.com/app/id6739737364"
+    landing: "https://sonicsnap.12f.dk"
     privacy: "/sonicsnap/privacy-policy/"
 
   - slug: ellen

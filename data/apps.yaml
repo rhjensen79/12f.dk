@@ -126,6 +126,7 @@ apps:
     category: "Games"
     appStoreId: "6760114432"
     appStoreUrl: "https://apps.apple.com/app/id6760114432"
+    landing: "https://ellen.12f.dk"
     privacy: "/ellen/privacy-policy/"
 
   - slug: rankmaster

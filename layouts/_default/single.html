@@ -135,7 +135,7 @@
       <p class="eyebrow reveal d2">{{ humanize .Section }} — App documentation</p>
       <h1 class="doc-title reveal d3">{{ .Title | replaceRE `\s*[-–—]\s*12F ApS\s*$` "" }}<span class="dot">.</span></h1>
       <div class="doc-meta reveal d4">
-        {{ with .Date }}<span>Updated <b>{{ .Format "January 2, 2006" }}</b></span>{{ end }}
+        {{ with .Lastmod }}<span>Updated <b>{{ .Format "January 2, 2006" }}</b></span>{{ end }}
         <span>Published by <b>12F ApS</b></span>
       </div>
     </header>
